@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Damjana Poljaković — Portfolio</title>
+
+  <meta name="description" content="Portfolio vizuelne umetnice Damjane Poljaković — ciklusi slika, opisi radova, blog i novosti." />
+  <link rel="canonical" href="https://damjana86.github.io/Damjana_Poljakovic_painting/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Damjana Poljaković — Portfolio" />
+  <meta property="og:description" content="Savremeno slikarstvo, autorski ciklusi i interaktivni pregled radova." />
+  <meta property="og:image" content="https://raw.githubusercontent.com/Damjana86/Damjana_Poljakovic_painting/refs/heads/main/Pajton.jpg" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Damjana Poljaković",
+    "jobTitle": "Vizuelna umetnica",
+    "url": "https://damjana86.github.io/Damjana_Poljakovic_painting/"
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./dist/output.css">
+  <style>
+    html, body {
+      background-color: #F5F4F0;
+      color: #000000;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #preloader {
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.9s ease;
+    }
+    #preloader.hidden-loader {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .stage-current {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      transform: translate3d(0, 0, 0);
+      transition: transform 1.35s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      z-index: 1;
+    }
+    @media (min-width: 640px) { .stage-current { padding: 2rem; } }
+    @media (min-width: 1024px) { .stage-current { padding: 2.5rem; } }
+
+    .stage-current.push-out-right { transform: translate3d(100%, 0, 0); }
+    .stage-current.push-out-left { transform: translate3d(-100%, 0, 0); }
+    .stage-current.no-anim { transition: none !important; }
+
+    .flying-bridge {
+      position: fixed;
+      z-index: 45;
+      pointer-events: none;
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      will-change: left, top, width, height, transform;
+      transition:
+        left 1.35s cubic-bezier(0.22, 1, 0.36, 1),
+        top 1.35s cubic-bezier(0.22, 1, 0.36, 1),
+        width 1.35s cubic-bezier(0.22, 1, 0.36, 1),
+        height 1.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flying-bridge img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .thumb-card {
+      transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+      will-change: transform, opacity;
+    }
+    .thumb-card.thumb-shift-out { transform: translate3d(125%, 0, 0); opacity: 0; }
+    .thumb-card.thumb-shift-in { transform: translate3d(-60%, 0, 0); opacity: 0; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .revealed .reveal-item { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.22s; }
+    .reveal-delay-3 { transition-delay: 0.34s; }
+
+    .modal-panel {
+      transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .modal-panel.closed { opacity: 0; pointer-events: none; }
+    .drawer-content { transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    .modal-panel.closed .drawer-content { transform: translateX(100%); }
+
+    /* Lightbox lupa & pan — čist kursor bez dugmića */
+    .lightbox-stage {
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      cursor: zoom-in;
+    }
+    .lightbox-canvas {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: center center;
+      will-change: transform;
+    }
+    .lightbox-canvas.is-animating {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lightbox-stage.can-pan { cursor: grab; }
+    .lightbox-stage.is-panning { cursor: grabbing; }
+
+    /* Okruglo, diskretno dugme za zatvaranje u stilu strelice */
+    .lightbox-close-round {
+      width: 2.35rem;
+      height: 2.35rem;
+      border-radius: 9999px;
+      background: rgba(245, 244, 240, 0.68);
+      border: 1px solid rgba(0, 0, 0, 0.42);
+      color: #000000;
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .lightbox-close-round:hover {
+      background: #000000;
+      border-color: #000000;
+      color: #F5F4F0;
+    }
+
+    /* Zamućena slika ispod teksta + izrazito crna boldovana slova */
+    .lightbox-meta-panel {
+      position: relative;
+      overflow: hidden;
+      background-color: #F5F4F0;
+      color: #000000;
+    }
+    .lightbox-bg-blur {
+      position: absolute;
+      inset: -24px;
+      background-size: cover;
+      background-position: center;
+      filter: blur(22px) saturate(1.15);
+      transform: scale(1.1);
+      z-index: 0;
+      opacity: 0.78;
+    }
+    .lightbox-bg-veil {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.44);
+      z-index: 1;
+    }
+    .lightbox-meta-content {
+      position: relative;
+      z-index: 2;
+      color: #000000;
+      text-shadow: 0 1px 10px rgba(255, 255, 255, 0.85);
+    }
+    .lightbox-btn {
+      background: rgba(255, 255, 255, 0.84);
+      border: 1.5px solid #000000;
+      color: #000000;
+      font-weight: 700;
+      backdrop-filter: blur(6px);
+      text-shadow: none;
+    }
+    .lightbox-btn:hover,
+    .lightbox-btn.is-active {
+      background: #000000;
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+<body class="bg-paper text-ink selection:bg-ink selection:text-paper">
+
+  <!-- 1. PRELOADER -->
+  <div id="preloader" class="fixed inset-0 z-50 bg-paper flex flex-col justify-between p-8 sm:p-12 md:p-16">
+    <div class="max-w-xs">
+      <div id="preloader-counter" class="font-serif font-bold text-7xl sm:text-8xl md:text-9xl leading-none tracking-tight text-ink tabular-nums">
+        0<span class="block text-6xl sm:text-7xl md:text-8xl mt-1">%</span>
+      </div>
+    </div>
+    <div class="flex items-end justify-between">
+      <p class="font-sans text-xs font-bold tracking-[0.22em] uppercase text-ink">učitavanje...</p>
+      <p class="font-serif italic font-semibold text-base text-ink">Damjana Poljaković</p>
+    </div>
+  </div>
+
+  <!-- 2. MAIN APP -->
+  <div id="app" class="min-h-screen lg:h-screen flex flex-col lg:flex-row overflow-hidden relative">
+
+    <!-- LEVA POLOVINA -->
+    <section class="w-full lg:w-[44%] lg:h-full flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-hairline px-5 sm:px-10 md:px-12 py-6 sm:py-8 relative bg-paper">
+      <header class="reveal-item flex items-center justify-between gap-2 sm:gap-4">
+        <a href="#radovi" class="font-serif text-lg sm:text-2xl font-bold tracking-tight text-ink leading-[0.98] shrink-0">
+          <span class="block">Damjana</span>
+          <span class="block">Poljaković</span>
+        </a>
+        <nav class="flex flex-wrap items-center justify-end gap-x-2.5 gap-y-1 sm:gap-x-5 text-[9.5px] sm:text-xs font-semibold tracking-[0.11em] sm:tracking-[0.14em] uppercase text-muted">
+          <button id="nav-works" type="button" class="nav-btn text-ink border-b-2 border-ink pb-0.5 cursor-pointer whitespace-nowrap">Radovi</button>
+          <button id="nav-about" type="button" class="nav-btn hover:text-ink transition-colors cursor-pointer whitespace-nowrap">O umetnici</button>
+          <button id="nav-blog" type="button" class="nav-btn hover:text-ink transition-colors cursor-pointer whitespace-nowrap">Blog</button>
+          <button id="nav-news" type="button" class="nav-btn hover:text-ink transition-colors cursor-pointer whitespace-nowrap">Novosti</button>
+        </nav>
+      </header>
+
+      <div class="reveal-item reveal-delay-1 my-8 sm:my-14 lg:my-0 max-w-md">
+        <h1 class="font-serif font-semibold text-[2.2rem] sm:text-4xl md:text-[2.85rem] leading-[1.14] tracking-[-0.015em] text-ink">
+          Umetnost koja daje smisao tišini i život bojama.
+        </h1>
+        <p class="mt-4 text-xs sm:text-[14px] text-muted font-medium leading-relaxed max-w-sm">
+          Odabrani ciklusi ulja na platnu, akvarela i kombinovanih tehnika. Svaki rad dostupan je za detaljan pregled.
+        </p>
+      </div>
+
+      <!-- 3 naredne slike -->
+      <div class="reveal-item reveal-delay-2">
+        <div class="overflow-hidden pb-2">
+          <div id="thumbnails-strip" class="flex flex-row-reverse justify-start items-end gap-3 sm:gap-4"></div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-hairline flex items-center justify-end gap-2">
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="prev-btn" type="button" aria-label="Prethodna slika" class="p-1.5 text-ink hover:text-ink transition-colors cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
+              </svg>
+            </button>
+            <button id="next-btn" type="button" aria-label="Sledeća slika" class="p-1.5 text-ink hover:text-ink transition-colors cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button id="divider-next-btn" type="button" aria-label="Sledeći rad" class="hidden lg:flex items-center justify-center w-9 h-9 rounded-full bg-paper border-2 border-ink text-ink hover:bg-ink hover:text-paper transition-colors cursor-pointer absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 z-30 font-bold">
+        →
+      </button>
+    </section>
+
+    <!-- SREDNJA USKA KOLONA (desktop) -->
+    <aside class="hidden lg:flex lg:w-[12%] lg:h-full flex-col justify-between px-5 py-8 border-r border-hairline bg-paper reveal-item reveal-delay-3">
+      <div class="pt-4">
+        <p id="side-title" class="font-serif font-bold text-xl leading-snug text-ink"></p>
+        <p id="side-dimensions" class="text-xs font-semibold text-muted mt-1.5"></p>
+        <p id="side-technique" class="text-xs font-medium text-ink mt-6 leading-relaxed"></p>
+      </div>
+      <div class="text-xs font-bold uppercase tracking-[0.14em] text-ink">
+        <p id="side-year"></p>
+        <p class="mt-1">Dostupno</p>
+      </div>
+    </aside>
+
+    <!-- DESNI BLOK: MOBILNI BLOK OPISA IZNAD SLIKE + VELIKI RAM -->
+    <div class="w-full lg:w-[44%] lg:h-full flex flex-col">
+      <div class="lg:hidden px-5 py-4 bg-paper border-b border-hairline">
+        <p id="featured-title" class="font-serif font-bold text-2xl leading-snug text-ink"></p>
+        <p id="featured-meta" class="text-xs font-bold tracking-[0.1em] uppercase text-muted mt-1"></p>
+      </div>
+
+      <section class="w-full h-[64vh] sm:h-[72vh] lg:h-full relative bg-[#ECEAE3] overflow-hidden group cursor-zoom-in" id="featured-stage">
+        <div id="stage-current" class="stage-current">
+          <img
+            id="featured-image"
+            src=""
+            alt=""
+            class="max-w-full max-h-full w-auto h-auto object-contain"
+            onerror="this.onerror=null;this.src='https://placehold.co/900x1200/ECEAE3/000000?text=Slika+nije+ucitana';"
+          />
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 3. LIGHTBOX -->
+  <div id="lightbox-modal" class="modal-panel closed fixed inset-0 z-50 bg-paper overflow-y-auto lg:overflow-hidden flex flex-col lg:flex-row">
+    <button id="close-lightbox" type="button" aria-label="Zatvori" class="lightbox-close-round fixed top-4 right-4 sm:top-6 sm:right-6 z-40 cursor-pointer">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+
+    <div id="lightbox-stage" class="lightbox-stage w-full lg:w-[68%] min-h-[78dvh] sm:min-h-[82dvh] lg:min-h-0 lg:h-full shrink-0 bg-[#ECEAE3] relative">
+      <div id="lightbox-canvas" class="lightbox-canvas is-animating p-4 sm:p-8 lg:p-12">
+        <img id="lightbox-image" src="" alt="" class="max-w-full max-h-full object-contain pointer-events-none" />
+      </div>
+    </div>
+
+    <div class="lightbox-meta-panel w-full lg:w-[32%] lg:h-full shrink-0 border-t lg:border-t-0 lg:border-l border-ink/30 flex flex-col">
+      <div id="lightbox-bg-blur" class="lightbox-bg-blur"></div>
+      <div class="lightbox-bg-veil"></div>
+
+      <div class="lightbox-meta-content flex-1 p-6 sm:p-9 lg:p-10 flex flex-col justify-between lg:overflow-y-auto">
+        <div>
+          <p id="lightbox-counter" class="text-xs font-bold tracking-[0.22em] uppercase text-black mb-3"></p>
+          <h2 id="lightbox-title" class="font-serif font-bold text-3xl sm:text-4xl text-black leading-tight"></h2>
+
+          <div class="mt-5 space-y-2.5 text-xs sm:text-sm font-bold tracking-wide border-y-2 border-black/45 py-3.5">
+            <div class="flex justify-between gap-4">
+              <span class="uppercase tracking-[0.14em] text-black">Godina</span>
+              <span id="lightbox-year" class="text-black font-extrabold"></span>
+            </div>
+            <div class="flex justify-between gap-4">
+              <span class="uppercase tracking-[0.14em] text-black">Tehnika</span>
+              <span id="lightbox-technique" class="text-right text-black font-extrabold"></span>
+            </div>
+            <div class="flex justify-between gap-4">
+              <span class="uppercase tracking-[0.14em] text-black">Dimenzije</span>
+              <span id="lightbox-dimensions" class="text-black font-extrabold"></span>
+            </div>
+          </div>
+
+          <p id="lightbox-description" class="mt-5 text-sm sm:text-[15.5px] text-black font-bold leading-relaxed whitespace-pre-line"></p>
+        </div>
+
+        <div class="mt-7 pt-5 border-t-2 border-black/45 flex items-center justify-between text-xs sm:text-sm uppercase tracking-[0.14em]">
+          <button id="lb-prev" type="button" class="lightbox-btn transition-colors cursor-pointer py-2 px-4">← Prethodni</button>
+          <button id="lb-next" type="button" class="lightbox-btn transition-colors cursor-pointer py-2 px-4">Sledeći →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. ABOUT -->
+  <div id="about-modal" class="modal-panel closed fixed inset-0 z-50 bg-ink/40 flex justify-end">
+    <div class="drawer-content w-full max-w-lg h-full bg-paper border-l border-hairline p-8 sm:p-12 overflow-y-auto flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-10">
+          <p class="text-[11px] font-bold tracking-[0.22em] uppercase text-ink">Biografija</p>
+          <button id="close-about" type="button" aria-label="Zatvori" class="lightbox-close-round cursor-pointer">✕</button>
+        </div>
+        <h2 class="font-serif font-bold text-4xl leading-tight text-ink mb-6">O umetnici</h2>
+        <div class="space-y-4 text-sm font-medium leading-relaxed text-ink">
+          <p>Damjana Poljaković je savremena vizuelna umetnica čiji rad istražuje granicu između tišine, sećanja i intimnih emocija.</p>
+          <p>Kroz boju, teksturu i atmosferu gradi serije radova koje pozivaju posmatrača na tiho posmatranje.</p>
+        </div>
+      </div>
+      <p class="mt-12 text-[11px] font-semibold text-ink tracking-wide">© 2026 Damjana Poljaković. Sva prava zadržana.</p>
+    </div>
+  </div>
+
+  <!-- 5. BLOG DRAWER -->
+  <div id="blog-modal" class="modal-panel closed fixed inset-0 z-50 bg-ink/40 flex justify-end">
+    <div class="drawer-content w-full max-w-lg h-full bg-paper border-l border-hairline p-8 sm:p-12 overflow-y-auto flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-10">
+          <p class="text-[11px] font-bold tracking-[0.22em] uppercase text-ink">Dnevnik ateljea</p>
+          <button id="close-blog" type="button" aria-label="Zatvori" class="lightbox-close-round cursor-pointer">✕</button>
+        </div>
+        <h2 class="font-serif font-bold text-4xl leading-tight text-ink mb-8">Blog</h2>
+
+        <article class="space-y-8">
+          <div class="border-b border-hairline pb-6">
+            <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-muted mb-2">Decembar 2026</p>
+            <h3 class="font-serif font-bold text-2xl text-ink mb-2">Između logike koda i slobode četkice</h3>
+            <p class="text-sm font-medium leading-relaxed text-ink">
+              Kako se matematička disciplina i rad u programiranju prepliću sa impulsom na platnu — od prvih skica do slojeva boja koji ne traže objašnjenje.
+            </p>
+          </div>
+
+          <div class="border-b border-hairline pb-6">
+            <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-muted mb-2">Novembar 2026</p>
+            <h3 class="font-serif font-bold text-2xl text-ink mb-2">Simboli koji se pojave tek kad prestaneš da planiraš</h3>
+            <p class="text-sm font-medium leading-relaxed text-ink">
+              O tekstovima ispisanim na platnu, precrtanim nazivima i trenucima kada slika sama preuzme vođstvo.
+            </p>
+          </div>
+        </article>
+      </div>
+      <p class="mt-12 text-[11px] font-semibold text-ink tracking-wide">© 2026 Damjana Poljaković. Sva prava zadržana.</p>
+    </div>
+  </div>
+
+  <!-- 6. NOVOSTI DRAWER -->
+  <div id="news-modal" class="modal-panel closed fixed inset-0 z-50 bg-ink/40 flex justify-end">
+    <div class="drawer-content w-full max-w-lg h-full bg-paper border-l border-hairline p-8 sm:p-12 overflow-y-auto flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-10">
+          <p class="text-[11px] font-bold tracking-[0.22em] uppercase text-ink">Izložbe i najave</p>
+          <button id="close-news" type="button" aria-label="Zatvori" class="lightbox-close-round cursor-pointer">✕</button>
+        </div>
+        <h2 class="font-serif font-bold text-4xl leading-tight text-ink mb-8">Novosti</h2>
+
+        <div class="space-y-7">
+          <div class="border-l-2 border-ink pl-4">
+            <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-muted">29. novembar 2026</p>
+            <h3 class="font-serif font-bold text-xl text-ink mt-1">Prva grupna izložba</h3>
+            <p class="text-sm font-medium leading-relaxed text-ink mt-1.5">
+              Učešće sa odabranim radovima iz aktuelnog ciklusa i predstavljanje novih formata publici.
+            </p>
+          </div>
+
+          <div class="border-l-2 border-ink pl-4">
+            <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-muted">2026 / 2027</p>
+            <h3 class="font-serif font-bold text-xl text-ink mt-1">Dostupnost radova i upiti</h3>
+            <p class="text-sm font-medium leading-relaxed text-ink mt-1.5">
+              Svi radovi iz kataloga mogu se pogledati u visokom uvećanju u okviru galerije; informacije o dostupnosti i dimenzijama na upit.
+            </p>
+          </div>
+        </div>
+      </div>
+      <p class="mt-12 text-[11px] font-semibold text-ink tracking-wide">© 2026 Damjana Poljaković. Sva prava zadržana.</p>
+    </div>
+  </div>
+
+  <script>
+    const GH_BASE = "https://raw.githubusercontent.com/Damjana86/Damjana_Poljakovic_painting/refs/heads/main/";
+    const ghUrl = (fileName) => GH_BASE + encodeURIComponent(fileName);
+
+    const ARTWORKS = [
+      {
+        title: "Pajton",
+        year: "2026",
+        technique: "Autorska tehnika",
+        dimensions: "Po upitu",
+        description: "„Volim da Mogu da Biram ja... E, pa, šta?“\n\nOvim rečima ispisanim na platnu svesno i buntovno proklamujem pravo na sopstveni preobražaj i apsolutnu slobodu izbora. Kao apsolventkinja Matematičkog fakulteta koja je odlučila da zakorači u svet tehnologije, ova slika prikazuje moj unutrašnji prelazak ka Python programiranju. Zmija koja se spušta preko lica postaje direktna vizuelna metafora za promenu smera – ona je istovremeno i simbol programskog jezika koji biram i simbol svlačenja stare kože zarad rađanja novog identiteta. Ne obazirući se na ono što je bilo juče, s ponosom se razmećem svojim novim izborom, poručujući da promena životnog puta nije lutanje, već trijumf lične volje i inteligencije koja sama ispisuje svoj kod.",
+        image: ghUrl("Pajton.jpg")
+      },
+      {
+        title: "Akvarijum",
+        year: "2026",
+        technique: "Autorska tehnika",
+        dimensions: "Po upitu",
+        description: "„Ja to osećam. Meni se dešava. Ja se ne ustručavam. Volim da izmišljam.“\n\nRad pod nazivom „Akvarijum“ vizuelizuje prostor intimne svesne odluke, unutrašnjih monologa i zavodljive igre. Ženska figura na slici inkarnira savremenu sirenu zavodnicu koja ne preispituje svoje nagone, već se prepušta sopstvenom osećaju i trenutku koji joj se dešava. Ona je svesno izabrala da pliva u baš tom, specifičnom akvarijumu – u stanu svog ljubavnika. Tekst ispisan na platnu odražava potpunu odsustnost ustručavanja i slobodu mašte; to je prostor u kojem ona vlada svojim emocijama i u kojem „izmišljanje“ postaje kreativni čin kreiranja sopstvene stvarnosti. Kroz fluidne, morske tonove i prisustvo riba koje je okružuju, ovaj rad istražuje tanku liniju između zarobljeništva i slobodne volje u prostorima strasti.",
+        image: ghUrl("Akvarijum.jpg")
+      },
+      {
+        title: "Deo večnosti",
+        year: "2026",
+        technique: "Autorska tehnika",
+        dimensions: "Po upitu",
+        description: "Rad pod nazivom „Deo večnosti“ slavi trijumf strasti, slobodne volje i stvaralačke energije kroz lik žene zavodnice koja svesno odbacuje društvene konvencije. Skidanjem venčanice i odabirom da čitav život provede u plesu i zavođenju svog partnera, ona pretvara intiman odnos u večni ritual posvećenosti. Fluidni motivi koji je okružuju vizuelizuju simbole spermatozoida kao simbola rađanja njihove zajedničke zaostavštine, dok apstraktni oblici totema predstavljaju njihove duhovne čuvare. Kroz snažan kontrast žarkih tonova i ekspresivne forme, ova slika postaje vizuelni manifest ljubavi koja prevazilazi prolaznost i upisuje se u večnost.",
+        image: ghUrl("Deo večnosti.jpg")
+      },
+      {
+        title: "Bio ti ona stvar",
+        year: "2026",
+        technique: "Autorska tehnika",
+        dimensions: "Po upitu",
+        description: "Strava je java! Ona je svetinja!\n\nRad pod nazivom „Bio ti ona stvar“ predstavlja duboko intimno, psihološko i čulno poniranje u prostor ženskog oslobođenja nakon orgazma. Ispisani stihovi „Strava je java! Ona je svetinja!“ u gornjem uglu platna proklamuju to stanje kao uzvišeno, sakralno i stvarno – prostor u kojem se snovi i ekstaza materijalizuju u opipljivu javu. Ženska figura, suptilno integrisana i skrivena iza raskošnog, nabujalog rastinja i jarkih cvetnih formi, vizuelizuje ideju o ponovnom stapanju sa iskonskom prirodom. Orgazam ovde nije prikazan samo kao fizički čin, već kao trenutak u kojem se svest širi, a telo transformiše u plodan vrt emocija, boja i svetlosti. Žarke crvene, ružičaste i žute nijanse cveća simbolizuju pulsariranje životne energije i intenzitet doživljene ekstaze, dok curenje boje i fluidne linije odražavaju stanje potpune prepuštenosti i opuštanja nakon vrhunca. Sakrivanjem i istovremenim otkrivanjem lika, ova slika slavi žensku seksualnost kao intimnu svetinju, ličnu teritoriju slobode i vrhunski kreativni čin.",
+        image: ghUrl("Ona stvar.jpg")
+      },
+      {
+        title: "Tamo gde je sve po mom",
+        year: "2026",
+        technique: "Autorska tehnika",
+        dimensions: "Po upitu",
+        description: "„Your imagination is your reality“\n\nRad pod nazivom „Tamo gde je sve po mom“ predstavlja viziju apsolutne slobode u kojoj se brišu granice između mašte i stvarnosti. Ženska figura na slici levitira, pozicionirana ni na nebu ni na zemlji, simbolišući prostor u kojem pravila ne važe i gde je sve moguće. Zlatna riba uvodi dvosmislen simbol – ona poseduje moć da ostvari kako sopstvene, tako i tuđe želje, dok se u uglu platna pomalja obris muškog lica. Poput svetog duha, taj lik funkcioniše kao vodič i pomagač, a reč „trip“ u njegovoj glavi naglašava ideju da se sve što čoveku padne na pamet može materijalizovati. Motiv kuće u dnu platna označava svesno odvajanje od materijalne stvarnosti i apsolutnu veru u svetog duha, ali i jasnu težnju ka manifestaciji – želju da se ta vizija materijalizuje u dom kakav autorka istinski zaslužuje. Ova slika je vizuelni manifest želje koja na zidu postaje stvarna, verna i opipljiva, kao da se negde i nekad već odigrala.",
+        image: ghUrl("Tamo gde je sve po mom.jpg")
+      },
+      {
+        title: "San mladog meseca",
+        year: "2026",
+        technique: "Autorska tehnika",
+        dimensions: "Po upitu",
+        description: "Rad pod nazivom „San mladog meseca“ predstavlja duboko poniranje u onirični, podsvesni svet u kojem se prepliću ljudsko, životinjsko i mistično. Portret žene sa krupnim, hipnotišućim očima funkcioniše kao centralna figura vizije, dok siva mačka na njenoj glavi simbolizuje intuiciju, noćnu budnost i ulogu čuvara snova. Posebnu pažnju privlači levitirajuće krilato stvorenje u kosi, u donjem levom uglu platna – ono se pojavljuje kao mitski glasnik, simbol duhovne metamorfoze i neuhvatljive mašte koja se rađa u tami mladog meseca. Prisustvo papagaja i cvetnih motiva na desnoj strani uvodi kontrast i dinamiku, sugerišući buđenje nove energije i kreativnih potencijala. Kroz živopisan kolorit, jake konture i bogatu ornamentiku, ova slika vizuelizuje magijski realizam i trenutak u kojem podsvest dobija svoj opipljiv, likovni oblik.",
+        image: ghUrl("San Mladog meseca.jpg")
+      },
+      {
+        title: "Slobodna tema",
+        year: "2026",
+        technique: "Autorska tehnika",
+        dimensions: "Po upitu",
+        description: "Rad pod nazivom „Slobodna tema“ predstavlja slojevitu vizuelnu zagonetku u kojoj se kroz portret žene prepliću simboli zaštite, transformacije i sudbinske spoznaje. Centralno mesto na desnoj strani lica zauzima raskošno paunovo pero koje uvodi motiv duhovnog vida, mudrosti i ponovnog rađanja. Iz njene kose, sa leve strane, neprimetno izvire i spušta se zmija koja ide direktno na oko – ovaj moćan i drevni arhetip asocira na transformaciju, unutrašnju intuiciju i prelazak u novu svest kroz promenu ugla posmatranja. U donjem delu platna utisnuti su simboli kuće koji označavaju utočište i lični prostor bića, dok se u blizini pojavljuje i motiv afričkog leptira sa kosturskom glavom (Acherontia atropos). Kao izuzetan letač i migrant koji preleće kontinente, ovaj mistični noćni leptir spaja lepotu metamorfoze sa prolaznošću, podsećajući na neminovne cikluse života, smrti i dalekih preobražaja. Spajanjem ovih naizgled suprotstavljenih elemenata u snažnom kolorističkom skladu, slika otvara prostor za slobodnu interpretaciju podsvesnih simbola i ličnih mitologija.",
+        image: ghUrl("Slobodna tema.jpg")
+      },
+      {
+        title: "Mašta, zašta?",
+        year: "2026",
+        technique: "Autorska tehnika",
+        dimensions: "Po upitu",
+        description: "Rad pod nazivom „Mašta, zašta?“ predstavlja duboko emotivno i egzistencijalno preispitivanje cene sopstvene slobode i izbora. Centralna figura žene sa jarkocrvenom kosom i upečatljivim tirkiznim pantalonama sedi u stavu koji istovremeno odiše i snagom i ranjivošću, dok je prostor oko nje zasićen tekstualnim fragmentima koji funkcionišu kao direktni unutrašnji monolozi i ispovest. Ključna vodilja ovog rada sažeta je u rečenicama ispisanim na levoj strani platna: „Ako bih ja birala, možda bi se neko zapitao da li srce može da izdrži sve što zaduži. Moja mašta može svašta“. Ovi stihovi otvaraju prostor emotivnog duga – svest o tome da svaki slobodan izbor i autentičan životni put donose težinu koju srce mora da ponese i izdrži. Tekst na desnoj strani „Bio jednom jedan svet“ i pitanje u dnu „Mašta, za šta?“ uokviruju ovaj rad kao filozofski manifest. Posebnu dinamiku odnosa i moći unosi silueta muškarca u donjem desnom uglu platna, koji je naspram centralne ženske figure sveden na minijaturnu formu, na pravu „mrvicu“, čime se vizuelno naglašava njena unutrašnja grandioznost, snaga i dominacija njenog sveta mašte. Kroz prateće simbole leptira i totemskih ornamenata, slika poručuje da je mašta ultimativno oruđe za kreiranje sopstvenog univerzuma, bez obzira na emotivni teret koji taj proces sa sobom nosi.",
+        image: ghUrl("Mašta zašta.jpg")
+      },
+      {
+        title: "Kada sanjaš!",
+        year: "2026",
+        technique: "Autorska tehnika",
+        dimensions: "Po upitu",
+        description: "Rad pod nazivom „Kada sanjaš!“ donosi snažnu, ekspresivnu viziju ponovnog rađanja, dostojanstva i raskoša unutrašnjeg sveta kroz motiv ponosnog pauna. Figura pauna sa bogatom, detaljno ornamentisanom krunom i raskošnim repom prošaranim zlatnim tonovima dominira platnom, simbolišući lepotu, besmrtnost i budnost svesti. Intenzivna, vatrenocrvena pozadina stvara dramatičan kontrast sa dubokim plavim i zelenim nijansama ptice, naglašavajući emotivni naboj i energiju samog trenutka sanjanja. Ispisane reči u donjem desnom uglu „Kada sanjaš!“, tik iznad potpisa, funkcionišu kao direktna poruka i podsetnik da su snovi prostor u kojem se oslobađa naša istinska, kraljevska priroda i gde mašta dobija svoju punu, blistavu formu. Prvobitni naziv slike svesno je i sa razlogom precrtan, čime rad dobija dodatni konceptualni sloj – to je vizuelni čin koji poručuje da ništa nije definitivno i da čovek zadržava apsolutno pravo da u svakom trenutku promeni odluku i izabere ono što mu u tom momentu više odgovara.",
+        image: ghUrl("Kada sanjaš.jpg")
+      },
+      {
+        title: "Portali",
+        year: "2026",
+        technique: "Autorska tehnika",
+        dimensions: "Po upitu",
+        description: "Rad pod nazivom „Portali“ predstavlja krunu i najkompleksnije platno ove postavke, funkcionišući kao vizuelni presek i unutrašnja mapa svih mojih transformacija. Slika je zasićeni, ekspresivni prostor u kojem se otvaraju prolazi kroz različite dimenzije svesti, obasjani jarkim, neonskim i primarnim tonovima. Iz gustog kovitlaca linija na desnoj strani pomalja se figura trudne žene sa džoker kapom, dok je u gornjem levom uglu pozicioniran trol čija je kosa ispunjena motivom ljubavi, a naočare koje nosi dodatno naglašavaju stanje potpune zaljubljenosti. Kroz platno se prepliću i mitski totemi, snažna figura konja i ribe u središtu, preko ajkule na samom dnu, pa sve do buba i krilatih demona podsvesti koji čuvaju ove kapije. Na platnu su ispisane ključne rečenice koje uokviruju ovaj kovitlac misli i izbora: u gornjem levom uglu stoji poziv „Hoćeš da letiš sa mnom?“, dok desna strana nosi snažnu, direktnu i provokativnu proklamaciju „Kaži mami da te radim jako“. Ovaj tekst na prkosan način podvlači intenzitet i sirovu energiju stvaralačkog čina, stavljajući tačku na sva preispitivanja okoline o mojim životnim odlukama. Ovaj rad je vizuelni portal kroz koji mašta svesno guta materijalnu stvarnost, ostavljajući posmatrača pred otvorenim vratima uma koji je spreman da vlada svojom slobodom.",
+        image: ghUrl("Portali.jpg")
+      }
+    ];
+
+    let currentIndex = 0;
+    let autoTimer = null;
+    let isTransitioning = false;
+
+    const MIN_SCALE = 1;
+    const MAX_SCALE = 4.5;
+    const ZOOM_STEP_SCALE = 2.2;
+    let zoomScale = 1;
+    let panX = 0;
+    let panY = 0;
+    let isDraggingPan = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragOriginX = 0;
+    let dragOriginY = 0;
+    let didDrag = false;
+
+    const stageEl = document.getElementById('featured-stage');
+    const stageCurrent = document.getElementById('stage-current');
+    const featuredImage = document.getElementById('featured-image');
+    const thumbnailsStrip = document.getElementById('thumbnails-strip');
+    const lightboxModal = document.getElementById('lightbox-modal');
+    const lightboxStage = document.getElementById('lightbox-stage');
+    const lightboxCanvas = document.getElementById('lightbox-canvas');
+    const aboutModal = document.getElementById('about-modal');
+    const blogModal = document.getElementById('blog-modal');
+    const newsModal = document.getElementById('news-modal');
+
+    function setActiveNav(activeId) {
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isActive = btn.id === activeId;
+        btn.classList.toggle('text-ink', isActive);
+        btn.classList.toggle('border-b-2', isActive);
+        btn.classList.toggle('border-ink', isActive);
+        btn.classList.toggle('pb-0.5', isActive);
+      });
+    }
+
+    function clampPan() {
+      const rect = lightboxStage.getBoundingClientRect();
+      const maxX = Math.max(0, (rect.width * (zoomScale - 1)) / 2 + 80);
+      const maxY = Math.max(0, (rect.height * (zoomScale - 1)) / 2 + 80);
+      panX = Math.max(-maxX, Math.min(maxX, panX));
+      panY = Math.max(-maxY, Math.min(maxY, panY));
+    }
+
+    function applyZoomTransform(animate = true) {
+      clampPan();
+      lightboxCanvas.classList.toggle('is-animating', animate);
+      lightboxCanvas.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${zoomScale})`;
+      const isZoomed = zoomScale > 1.01;
+      lightboxStage.classList.toggle('can-pan', isZoomed);
+    }
+
+    function setZoom(nextScale, anchorX = null, anchorY = null) {
+      const clamped = Math.max(MIN_SCALE, Math.min(MAX_SCALE, nextScale));
+      if (anchorX !== null && anchorY !== null && clamped > 1) {
+        const rect = lightboxStage.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = anchorX - cx;
+        const dy = anchorY - cy;
+        const ratio = clamped / zoomScale;
+        panX = dx - (dx - panX) * ratio;
+        panY = dy - (dy - panY) * ratio;
+      }
+      zoomScale = clamped;
+      if (zoomScale <= 1.01) {
+        zoomScale = 1;
+        panX = 0;
+        panY = 0;
+      }
+      applyZoomTransform(true);
+    }
+
+    function resetZoom() {
+      zoomScale = 1;
+      panX = 0;
+      panY = 0;
+      applyZoomTransform(true);
+    }
+
+    function updateMeta(art) {
+      document.getElementById('featured-title').textContent = art.title;
+      document.getElementById('featured-meta').textContent = [art.year, art.technique].filter(Boolean).join(' · ');
+      document.getElementById('side-title').textContent = art.title;
+      document.getElementById('side-dimensions').textContent = art.dimensions || 'Po upitu';
+      document.getElementById('side-technique').textContent = art.technique || 'Autorska tehnika';
+      document.getElementById('side-year').textContent = art.year || '2026';
+    }
+
+    function isAnyModalOpen() {
+      return (
+        !aboutModal.classList.contains('closed') ||
+        !blogModal.classList.contains('closed') ||
+        !newsModal.classList.contains('closed') ||
+        !lightboxModal.classList.contains('closed')
+      );
+    }
+
+    function resetAutoAdvance() {
+      clearInterval(autoTimer);
+      autoTimer = setInterval(() => {
+        if (!isAnyModalOpen()) {
+          selectArtwork(currentIndex + 1, true, false, 1);
+        }
+      }, 10000);
+    }
+
+    function selectArtwork(index, animate = true, resetTimer = true, direction = 1) {
+      if (!ARTWORKS.length) return;
+      const prevIndex = currentIndex;
+      currentIndex = (index + ARTWORKS.length) % ARTWORKS.length;
+      const art = ARTWORKS[currentIndex];
+      updateMeta(art);
+      resetZoom();
+
+      const sourceThumb = thumbnailsStrip.querySelector('[data-queue-offset="1"]');
+      const stageRect = stageEl.getBoundingClientRect();
+
+      if (!animate || prevIndex === currentIndex || isTransitioning || !sourceThumb || stageRect.width === 0) {
+        stageCurrent.className = 'stage-current no-anim';
+        featuredImage.src = art.image;
+        featuredImage.alt = `${art.title} — Damjana Poljaković`;
+        renderThumbnails(false);
+      } else {
+        isTransitioning = true;
+
+        const thumbRect = sourceThumb.getBoundingClientRect();
+        sourceThumb.classList.add('thumb-shift-out');
+
+        const bridge = document.createElement('div');
+        bridge.className = 'flying-bridge';
+        bridge.style.left = `${thumbRect.left}px`;
+        bridge.style.top = `${thumbRect.top}px`;
+        bridge.style.width = `${thumbRect.width}px`;
+        bridge.style.height = `${thumbRect.height}px`;
+        bridge.innerHTML = `<img src="${art.image}" alt="${art.title} — Damjana Poljaković" />`;
+        document.body.appendChild(bridge);
+
+        void bridge.offsetWidth;
+
+        stageCurrent.classList.remove('no-anim');
+        stageCurrent.classList.add(direction >= 0 ? 'push-out-right' : 'push-out-left');
+
+        const pad = window.innerWidth >= 1024 ? 40 : 20;
+        bridge.style.left = `${stageRect.left + pad}px`;
+        bridge.style.top = `${stageRect.top + pad}px`;
+        bridge.style.width = `${stageRect.width - pad * 2}px`;
+        bridge.style.height = `${stageRect.height - pad * 2}px`;
+
+        setTimeout(() => {
+          renderThumbnails(true);
+        }, 260);
+
+        setTimeout(() => {
+          stageCurrent.classList.add('no-anim');
+          featuredImage.src = art.image;
+          featuredImage.alt = `${art.title} — Damjana Poljaković`;
+          stageCurrent.classList.remove('push-out-right', 'push-out-left');
+          void stageCurrent.offsetWidth;
+          stageCurrent.classList.remove('no-anim');
+          bridge.remove();
+          isTransitioning = false;
+        }, 1370);
+      }
+
+      updateLightboxIfOpen();
+      if (resetTimer) resetAutoAdvance();
+    }
+
+    function renderThumbnails(animateEnter = false) {
+      thumbnailsStrip.innerHTML = '';
+      const queueCount = Math.min(3, Math.max(0, ARTWORKS.length - 1));
+      for (let offset = 1; offset <= queueCount; offset++) {
+        const idx = (currentIndex + offset) % ARTWORKS.length;
+        const art = ARTWORKS[idx];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.queueOffset = String(offset);
+        const shouldEnter = animateEnter && offset === queueCount;
+        btn.className = `thumb-card relative shrink-0 w-24 sm:w-28 aspect-[3/4] overflow-hidden cursor-pointer opacity-90 hover:opacity-100 ${shouldEnter ? 'thumb-shift-in' : ''}`;
+        btn.setAttribute('aria-label', `Sledeći rad: ${art.title}`);
+        btn.innerHTML = `<img src="${art.image}" alt="${art.title} — Damjana Poljaković" class="w-full h-full object-contain" onerror="this.onerror=null;this.src='https://placehold.co/300x400/ECEAE3/000000?text=${idx + 1}';" />`;
+        btn.addEventListener('click', () => selectArtwork(idx, true, true, 1));
+        thumbnailsStrip.appendChild(btn);
+        if (shouldEnter) {
+          requestAnimationFrame(() => requestAnimationFrame(() => btn.classList.remove('thumb-shift-in')));
+        }
+      }
+    }
+
+    function openLightbox() {
+      updateLightboxIfOpen(true);
+      lightboxModal.scrollTop = 0;
+      lightboxModal.classList.remove('closed');
+      resetZoom();
+    }
+
+    function closeLightbox() {
+      resetZoom();
+      lightboxModal.classList.add('closed');
+    }
+
+    function updateLightboxIfOpen(force = false) {
+      if (!force && lightboxModal.classList.contains('closed')) return;
+      const art = ARTWORKS[currentIndex];
+      document.getElementById('lightbox-image').src = art.image;
+      document.getElementById('lightbox-image').alt = `${art.title} — Damjana Poljaković`;
+      document.getElementById('lightbox-bg-blur').style.backgroundImage = `url("${art.image}")`;
+      document.getElementById('lightbox-counter').textContent = `Rad ${String(currentIndex + 1).padStart(2, '0')} / ${String(ARTWORKS.length).padStart(2, '0')}`;
+      document.getElementById('lightbox-title').textContent = art.title;
+      document.getElementById('lightbox-year').textContent = art.year || '—';
+      document.getElementById('lightbox-technique').textContent = art.technique || '—';
+      document.getElementById('lightbox-dimensions').textContent = art.dimensions || '—';
+      document.getElementById('lightbox-description').textContent = art.description || '';
+    }
+
+    lightboxStage.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.45 : -0.45;
+      setZoom(zoomScale + delta, e.clientX, e.clientY);
+    }, { passive: false });
+
+    lightboxStage.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      if (zoomScale <= 1.01) return;
+      isDraggingPan = true;
+      didDrag = false;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      dragOriginX = panX;
+      dragOriginY = panY;
+      lightboxStage.classList.add('is-panning');
+      lightboxStage.setPointerCapture(e.pointerId);
+    });
+
+    lightboxStage.addEventListener('pointermove', (e) => {
+      if (!isDraggingPan) return;
+      const dx = e.clientX - dragStartX;
+      const dy = e.clientY - dragStartY;
+      if (Math.hypot(dx, dy) > 4) didDrag = true;
+      panX = dragOriginX + dx;
+      panY = dragOriginY + dy;
+      applyZoomTransform(false);
+    });
+
+    const endPan = (e) => {
+      if (!isDraggingPan) return;
+      isDraggingPan = false;
+      lightboxStage.classList.remove('is-panning');
+      if (e && lightboxStage.hasPointerCapture(e.pointerId)) {
+        lightboxStage.releasePointerCapture(e.pointerId);
+      }
+    };
+    lightboxStage.addEventListener('pointerup', endPan);
+    lightboxStage.addEventListener('pointercancel', endPan);
+
+    lightboxStage.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      if (didDrag) {
+        didDrag = false;
+        return;
+      }
+      if (zoomScale <= 1.01) setZoom(ZOOM_STEP_SCALE, e.clientX, e.clientY);
+      else resetZoom();
+    });
+
+    const closeAllModals = () => {
+      resetZoom();
+      lightboxModal.classList.add('closed');
+      aboutModal.classList.add('closed');
+      blogModal.classList.add('closed');
+      newsModal.classList.add('closed');
+      setActiveNav('nav-works');
+    };
+
+    stageEl.addEventListener('click', openLightbox);
+    document.getElementById('close-lightbox').addEventListener('click', closeLightbox);
+    document.getElementById('lb-prev').addEventListener('click', () => selectArtwork(currentIndex - 1, true, true, -1));
+    document.getElementById('lb-next').addEventListener('click', () => selectArtwork(currentIndex + 1, true, true, 1));
+    document.getElementById('prev-btn').addEventListener('click', () => selectArtwork(currentIndex - 1, true, true, -1));
+    document.getElementById('next-btn').addEventListener('click', () => selectArtwork(currentIndex + 1, true, true, 1));
+    document.getElementById('divider-next-btn').addEventListener('click', () => selectArtwork(currentIndex + 1, true, true, 1));
+
+    document.getElementById('nav-works').addEventListener('click', closeAllModals);
+
+    document.getElementById('nav-about').addEventListener('click', () => {
+      closeAllModals();
+      aboutModal.classList.remove('closed');
+      setActiveNav('nav-about');
+    });
+    document.getElementById('close-about').addEventListener('click', closeAllModals);
+    aboutModal.addEventListener('click', (e) => {
+      if (e.target === aboutModal) closeAllModals();
+    });
+
+    document.getElementById('nav-blog').addEventListener('click', () => {
+      closeAllModals();
+      blogModal.classList.remove('closed');
+      setActiveNav('nav-blog');
+    });
+    document.getElementById('close-blog').addEventListener('click', closeAllModals);
+    blogModal.addEventListener('click', (e) => {
+      if (e.target === blogModal) closeAllModals();
+    });
+
+    document.getElementById('nav-news').addEventListener('click', () => {
+      closeAllModals();
+      newsModal.classList.remove('closed');
+      setActiveNav('nav-news');
+    });
+    document.getElementById('close-news').addEventListener('click', closeAllModals);
+    newsModal.addEventListener('click', (e) => {
+      if (e.target === newsModal) closeAllModals();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const isDrawerOpen =
+        !aboutModal.classList.contains('closed') ||
+        !blogModal.classList.contains('closed') ||
+        !newsModal.classList.contains('closed');
+      const isLightboxOpen = !lightboxModal.classList.contains('closed');
+
+      if (e.key === 'Escape') {
+        if (isLightboxOpen && zoomScale > 1.01) {
+          resetZoom();
+          return;
+        }
+        closeAllModals();
+        return;
+      }
+
+      if (isDrawerOpen) return;
+
+      if (e.key === 'Enter' && isLightboxOpen) {
+        const tag = document.activeElement?.tagName;
+        if (tag !== 'BUTTON' && tag !== 'INPUT') {
+          e.preventDefault();
+          setZoom(zoomScale <= 1.01 ? ZOOM_STEP_SCALE : Math.min(MAX_SCALE, zoomScale + 0.8));
+          return;
+        }
+      }
+
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        selectArtwork(currentIndex + 1, true, true, 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        selectArtwork(currentIndex - 1, true, true, -1);
+      }
+    });
+
+    selectArtwork(0, false, true, 1);
+    const counterEl = document.getElementById('preloader-counter');
+    const preloaderEl = document.getElementById('preloader');
+    const appEl = document.getElementById('app');
+    let progress = 0;
+    const interval = setInterval(() => {
+      progress += Math.floor(Math.random() * 14) + 8;
+      if (progress >= 100) {
+        progress = 100;
+        clearInterval(interval);
+        counterEl.innerHTML = `100<span class="block text-6xl sm:text-7xl md:text-8xl mt-1">%</span>`;
+        setTimeout(() => {
+          preloaderEl.classList.add('hidden-loader');
+          appEl.classList.add('revealed');
+        }, 250);
+      } else {
+        counterEl.innerHTML = `${progress}<span class="block text-6xl sm:text-7xl md:text-8xl mt-1">%</span>`;
+      }
+    }, 55);
+  </script>
+</body>
+</html>
